@@ -66,6 +66,10 @@ vim.pack.add({
     -- markdown
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
     'https://github.com/epwalsh/obsidian.nvim',
+    { src = 'https://github.com/ice345/markdown-table-wrap.nvim', version = vim.version.range('1.x') },
+    'https://github.com/folke/snacks.nvim',
+    'https://github.com/neovim/nvim-lspconfig',
+    'https://github.com/Aietes/esp32.nvim',
 })
 
 require("andrew.config.ui")
@@ -86,4 +90,6 @@ require("andrew.config.undotree")
 require("andrew.config.snippets")
 require("andrew.config.lualine")
 require("andrew.config.render-markdown")
+require("andrew.config.markdown-table-wrap")
 require("andrew.config.obsidian")
+require("andrew.config.esp32")

@@ -17,6 +17,10 @@
       "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
       "src": "https://github.com/sindrets/diffview.nvim"
     },
+    "esp32.nvim": {
+      "rev": "faf978cf47290d624019b4bf5e54a4aa5f1abc67",
+      "src": "https://github.com/Aietes/esp32.nvim"
+    },
     "fff.nvim": {
       "rev": "cf171e067d99a7ee1298bd3903f14a04addd8b39",
       "src": "https://github.com/dmtrKovalenko/fff.nvim"
@@ -45,6 +49,11 @@
     "lualine.nvim": {
       "rev": "131a558e13f9f28b15cd235557150ccb23f89286",
       "src": "https://github.com/nvim-lualine/lualine.nvim"
+    },
+    "markdown-table-wrap.nvim": {
+      "rev": "85fb6ec1ed05ca6855a8479c922857ba5c87aa04",
+      "src": "https://github.com/ice345/markdown-table-wrap.nvim",
+      "version": "1.0.0 - 2.0.0"
     },
     "mason-lspconfig.nvim": {
       "rev": "0c2823e0418f3d9230ff8b201c976e84de1cb401",
@@ -121,6 +130,10 @@
     "roslyn.nvim": {
       "rev": "b62d1a588765f0aa1b46ed260252c9e456408835",
       "src": "https://github.com/seblyng/roslyn.nvim"
+    },
+    "snacks.nvim": {
+      "rev": "882c996cf28183f4d63640de0b4c02ec886d01f2",
+      "src": "https://github.com/folke/snacks.nvim"
     },
     "telescope.nvim": {
       "rev": "ec009610d5d259ec59a6edf0219ef3f7ee4732e5",
