@@ -1,3 +1,7 @@
+-- idf.py defaults to 460800 baud, which fails on this CP2102 board
+-- ("Failed to start stub flasher"). Inherited by the plugin's terminal.
+vim.env.ESPBAUD = "115200"
+
 require("snacks").setup({})
 require("esp32").setup()
 
