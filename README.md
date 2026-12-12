@@ -22,7 +22,7 @@ Each top-level directory is a [GNU Stow](https://www.gnu.org/software/stow/) pac
 Clone the repo into `~/dotfiles` and stow the packages you want.
 
 ```sh
-git clone <repo-url> ~/dotfiles
+git clone https://github.com/pharabus/dotfiles ~/dotfiles
 cd ~/dotfiles
 stow -t ~ git hypr kitty nvim rofi systemd tmux waybar zshrc
 ```
