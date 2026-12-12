@@ -20,7 +20,18 @@ conform.setup({
     default_format_opts = {
         lsp_format = "fallback",
     },
-    format_on_save = {
-        timeout_ms = 500,
-    },
+    -- Razor formats through the Roslyn language server, which cannot answer a formatting request made
+    -- from inside BufWritePre (it times out), so Razor is formatted after the save instead.
+    format_on_save = function(bufnr)
+        if vim.bo[bufnr].filetype == "razor" then
+            return nil
+        end
+        return { timeout_ms = 500 }
+    end,
+    format_after_save = function(bufnr)
+        if vim.bo[bufnr].filetype ~= "razor" then
+            return nil
+        end
+        return { lsp_format = "fallback" }
+    end,
 })

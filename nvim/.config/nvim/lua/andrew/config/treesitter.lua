@@ -1,12 +1,32 @@
-require("nvim-treesitter").setup({
-    ensure_installed = {
-        "vimdoc", "javascript", "typescript", "c", "lua", "rust",
-        "jsdoc", "bash", "c_sharp", "razor", "toml", "python",
-        "go", "json", "yaml", "markdown", "markdown_inline",
-        "query", "gitcommit", "diff", "html", "css", "dockerfile",
-    },
-    auto_install = true,
-})
+local ts = require("nvim-treesitter")
+ts.setup({})
+
+-- The rewritten nvim-treesitter ignores `ensure_installed` and `auto_install`, so install the parsers
+-- explicitly. Parsers are built with the `tree-sitter` CLI, so install that first (pacman or brew
+-- `tree-sitter-cli`). Already installed parsers are skipped, so this is cheap on later starts.
+local wanted = {
+    "vimdoc", "javascript", "typescript", "tsx", "c", "lua", "rust",
+    "jsdoc", "bash", "c_sharp", "razor", "html", "toml", "python",
+    "go", "json", "yaml", "markdown", "markdown_inline",
+    "query", "gitcommit", "diff", "css", "dockerfile",
+}
+
+local installed = ts.get_installed("parsers")
+local missing = vim.tbl_filter(function(lang)
+    return not vim.tbl_contains(installed, lang)
+end, wanted)
+
+if #missing > 0 then
+    if vim.fn.executable("tree-sitter") == 1 then
+        ts.install(missing)
+    else
+        vim.notify_once(
+            "tree-sitter CLI not found, so these parsers cannot be installed: " .. table.concat(missing, ", "),
+            vim.log.levels.WARN,
+            { title = "treesitter" }
+        )
+    end
+end
 
 vim.treesitter.language.register("templ", "templ")
 
