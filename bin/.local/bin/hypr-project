@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+"""Open or jump to a project, one kitty window per Hyprland workspace.
+
+usage: hypr-project [directory] [--dry-run]
+
+With no directory, a rofi list of the direct subdirectories of each root in
+$TMUX_SESSIONIZER_ROOTS (colon separated) is shown.
+If a kitty window titled with the project's tmux session name already exists,
+it is focused, which also switches to its workspace.
+Otherwise a kitty running tmux-sessionizer opens on the current workspace, or the first
+empty workspace when the current one is in use, and the workspace is renamed "<id> <project>".
+tmux sets the kitty window title to the session name (set-titles), which is how windows are found.
+"""
+import json
+import shlex
+import os
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+ROOTS = os.environ.get("TMUX_SESSIONIZER_ROOTS", f"{HOME}/source/repos:{HOME}/source/Projects")
+SESSIONIZER = f"{HOME}/.local/bin/tmux-sessionizer"
+WORKSPACES = range(1, 11)
+dry_run = "--dry-run" in sys.argv
+args = [a for a in sys.argv[1:] if a != "--dry-run"]
+
+
+def hypr_json(*cmd):
+    return json.loads(subprocess.check_output(["hyprctl", "-j", *cmd]))
+
+
+def dispatch(expr):
+    """Run a Lua dispatcher expression, since the Hyprland config is Lua."""
+    print("hyprctl dispatch", expr)
+    if not dry_run:
+        subprocess.run(["hyprctl", "dispatch", expr], check=True, stdout=subprocess.DEVNULL)
+
+
+def lua_str(value):
+    return json.dumps(value)
+
+
+def pick():
+    dirs = []
+    for root in ROOTS.split(":"):
+        if os.path.isdir(root):
+            dirs += [e.path for e in os.scandir(root) if e.is_dir() and not e.name.startswith(".")]
+    if not dirs:
+        sys.exit(f"hypr-project: no project directories under {ROOTS}")
+    dirs.sort()
+    labels = [d.replace(HOME, "~", 1) for d in dirs]
+    res = subprocess.run(["rofi", "-dmenu", "-i", "-p", "project"], input="\n".join(labels),
+                         capture_output=True, text=True)
+    choice = res.stdout.strip()
+    if res.returncode != 0 or not choice:
+        sys.exit(0)
+    return os.path.expanduser(choice)
+
+
+directory = os.path.abspath(os.path.expanduser(args[0])) if args else pick()
+if not os.path.isdir(directory):
+    sys.exit(f"hypr-project: not a directory: {directory}")
+
+name = os.path.basename(directory).translate(str.maketrans(".:", "__"))
+
+for client in hypr_json("clients"):
+    if client["class"] == "kitty" and client["title"] == name:
+        dispatch(f"hl.dsp.focus({{ window = {lua_str('address:' + client['address'])} }})")
+        sys.exit(0)
+
+counts = {w["id"]: w["windows"] for w in hypr_json("workspaces")}
+current = hypr_json("activeworkspace")["id"]
+if counts.get(current, 0) == 0:
+    target = current
+else:
+    target = next((i for i in WORKSPACES if counts.get(i, 0) == 0), None)
+    if target is None:
+        sys.exit("hypr-project: no empty workspace (1 to 10)")
+
+dispatch(f"hl.dsp.focus({{ workspace = {target} }})")
+dispatch(f"hl.dsp.workspace.rename({{ workspace = {target}, name = {lua_str(f'{target} {name}')} }})")
+dispatch(f"hl.dsp.exec_cmd({lua_str(f'kitty {shlex.quote(SESSIONIZER)} {shlex.quote(directory)}')})")

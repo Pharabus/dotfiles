@@ -7,6 +7,7 @@ Each top-level directory is a [GNU Stow](https://www.gnu.org/software/stow/) pac
 
 | Package | Installs to | Notes |
 |---|---|---|
+| `bin` | `~/.local/bin` | `tmux-sessionizer` (project picker for tmux) and `hypr-project` (project per Hyprland workspace). |
 | `git` | `~/.gitconfig`, `~/.config/git/ignore` | Identity and global ignore. |
 | `hypr` | `~/.config/hypr` | Hyprland (Lua config), hypridle, hyprlock, hyprpaper and wallpapers. |
 | `kitty` | `~/.config/kitty` | Terminal, FiraCode Nerd Font. |
@@ -24,7 +25,7 @@ Clone the repo into `~/dotfiles` and stow the packages you want.
 ```sh
 git clone https://github.com/pharabus/dotfiles ~/dotfiles
 cd ~/dotfiles
-stow -t ~ git hypr kitty nvim rofi systemd tmux waybar zshrc
+stow -t ~ bin git hypr kitty nvim rofi systemd tmux waybar zshrc
 ```
 
 Stow refuses to overwrite existing files, so move any existing config out of the way first.
@@ -37,6 +38,8 @@ Stow refuses to overwrite existing files, so move any existing config out of the
 - [tpm](https://github.com/tmux-plugins/tpm) cloned to `~/.tmux/plugins/tpm`, then press `prefix + I` in tmux to install the plugins.
 - [oh-my-zsh](https://ohmyz.sh/) with the `zsh-completions`, `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins.
 - FiraCode Nerd Font.
+- `fzf` for `tmux-sessionizer`.
+- `rofi` and Python 3 for `hypr-project` (Linux and Hyprland only).
 
 ## tmux at boot
 
@@ -54,3 +57,23 @@ systemctl --user enable --now tmux.service tmux-resurrect-save.timer
 - Machine-specific or installer-written files such as `mimeapps.list`.
 - Project services such as the air quality logger unit.
 - Agent files such as `CLAUDE.md`, which are listed in `.gitignore`.
+
+## Projects
+
+`tmux-sessionizer` opens or switches to a tmux session for a project directory, picked with fzf.
+It is bound to `prefix + f` in tmux.
+The project roots default to `~/source/repos` and `~/source/Projects`.
+Override them per machine with `TMUX_SESSIONIZER_ROOTS` (colon separated) in `~/.zshrc.local`.
+
+On Hyprland, `SUPER + SHIFT + P` runs `hypr-project`.
+It lists the same projects in rofi and then does one of two things.
+If a kitty window for that project exists, it focuses it.
+Otherwise it opens a kitty running `tmux-sessionizer` on the current workspace, or the first empty one, and labels the workspace with the project name in waybar.
+tmux sets each kitty window's title to its session name, which is how `hypr-project` finds the window.
+
+## Navigation
+
+- kitty tabs: `Ctrl+Shift+Left` and `Ctrl+Shift+Right`.
+- tmux windows: `Alt+Left` and `Alt+Right`.
+- tmux sessions: `Alt+Up` and `Alt+Down`.
+- Hyprland workspaces: `SUPER + 1..0`.

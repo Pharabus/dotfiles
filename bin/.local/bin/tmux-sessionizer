@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Pick a project directory and open (or switch to) its tmux session.
+#
+# usage: tmux-sessionizer [directory]
+#
+# With no argument, lists the direct subdirectories of each root in
+# $TMUX_SESSIONIZER_ROOTS (colon separated) and picks one with fzf.
+# Set the roots per machine in ~/.zshrc.local, for example:
+#   export TMUX_SESSIONIZER_ROOTS="$HOME/source/repos:$HOME/source/Projects"
+set -euo pipefail
+
+roots="${TMUX_SESSIONIZER_ROOTS:-$HOME/source/repos:$HOME/source/Projects}"
+
+if [[ $# -ge 1 ]]; then
+    selected="$1"
+else
+    command -v fzf >/dev/null || { echo "tmux-sessionizer: fzf is required" >&2; exit 1; }
+    dirs=()
+    IFS=: read -ra root_list <<< "$roots"
+    for root in "${root_list[@]}"; do
+        [[ -d "$root" ]] && dirs+=("$root")
+    done
+    [[ ${#dirs[@]} -gt 0 ]] || { echo "tmux-sessionizer: no roots found in: $roots" >&2; exit 1; }
+    selected=$(find "${dirs[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sort | fzf --prompt='project> ') || exit 0
+fi
+
+[[ -n "$selected" && -d "$selected" ]] || { echo "tmux-sessionizer: not a directory: $selected" >&2; exit 1; }
+
+# tmux session names cannot contain "." or ":".
+name=$(basename "$selected" | tr '.:' '__')
+
+if ! tmux has-session -t="$name" 2>/dev/null; then
+    tmux new-session -ds "$name" -c "$selected"
+fi
+
+if [[ -n "${TMUX:-}" ]]; then
+    tmux switch-client -t "$name"
+else
+    tmux attach-session -t "$name"
+fi

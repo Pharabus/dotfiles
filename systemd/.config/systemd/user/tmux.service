@@ -7,7 +7,8 @@ Type=forking
 Environment=DISPLAY=:0
 ExecStart=/usr/bin/tmux new-session -d
 
-ExecStop=%h/.tmux/plugins/tmux-resurrect/scripts/save.sh
+# Skip when no server is running, otherwise resurrect writes an empty save and points `last` at it.
+ExecStop=/bin/sh -c 'tmux has-session 2>/dev/null || exit 0; exec %h/.tmux/plugins/tmux-resurrect/scripts/save.sh quiet'
 ExecStop=/usr/bin/tmux kill-server
 KillMode=control-group
 
