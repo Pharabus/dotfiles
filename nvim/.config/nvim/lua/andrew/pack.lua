@@ -24,8 +24,8 @@ vim.pack.add({
 
     -- lsp & completion
     'https://github.com/neovim/nvim-lspconfig',
-    'https://github.com/williamboman/mason.nvim',
-    'https://github.com/williamboman/mason-lspconfig.nvim',
+    'https://github.com/mason-org/mason.nvim',
+    'https://github.com/mason-org/mason-lspconfig.nvim',
     { src = 'https://github.com/Saghen/blink.cmp', version = vim.version.range('1.x') },
     'https://github.com/seblyng/roslyn.nvim',
     'https://github.com/rafamadriz/friendly-snippets',
@@ -68,7 +68,6 @@ vim.pack.add({
     'https://github.com/epwalsh/obsidian.nvim',
     { src = 'https://github.com/ice345/markdown-table-wrap.nvim', version = vim.version.range('1.x') },
     'https://github.com/folke/snacks.nvim',
-    'https://github.com/neovim/nvim-lspconfig',
     'https://github.com/Aietes/esp32.nvim',
 })
 

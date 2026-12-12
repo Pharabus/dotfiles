@@ -7,11 +7,6 @@ local capabilities = vim.tbl_deep_extend(
 
 vim.lsp.config('*', { capabilities = capabilities })
 
-vim.lsp.config('roslyn', {
-    on_attach = function()
-        print("roslyn attached")
-    end
-})
 vim.lsp.config('lua_ls', {
     settings = {
         Lua = {
