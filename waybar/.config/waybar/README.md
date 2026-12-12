@@ -11,7 +11,7 @@ Gruvbox-themed Waybar for Hyprland.
 
 - **Left:** Hyprland workspaces (1 to 5 always shown).
 - **Center:** active window title, truncated at 50 characters.
-- **Right:** audio, network, CPU, memory, clock, notification indicator and system tray.
+- **Right:** audio, network, CPU, memory, clock (Toronto time), notification indicator and system tray.
 
 ## Behaviour
 
@@ -37,9 +37,4 @@ Restart it to apply config changes.
 systemctl --user restart waybar.service
 ```
 
-## Unused module definitions
-
-`config.jsonc` still defines `temperature`, `battery`, `hyprland/mode` and `hyprland/scratchpad`.
-None of them are listed in `modules-left`, `modules-center` or `modules-right`, so they do not appear.
-Add a module name to one of those lists to enable it.
-The temperature module reads `/sys/class/hwmon/hwmon2/temp1_input`, and that path may differ between machines.
+To add a module such as `battery` or `temperature`, define it in `config.jsonc`, list it in one of the `modules-*` arrays, and style its `#id` in `style.css`.

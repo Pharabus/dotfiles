@@ -76,24 +76,6 @@ window#waybar.hidden {
     color: #282828;
 }
 
-/* Mode */
-#mode {
-    background-color: #98971a;
-    color: #282828;
-    padding: 0 10px;
-    margin: 0 5px;
-    border-radius: 5px;
-}
-
-/* Scratchpad */
-#scratchpad {
-    background-color: #458588;
-    color: #ebdbb2;
-    padding: 0 10px;
-    margin: 0 5px;
-    border-radius: 5px;
-}
-
 /* Window */
 #window {
     background-color: #3c3836;
@@ -131,50 +113,6 @@ window#waybar.hidden {
     margin: 0 5px;
     border-radius: 50px;
     box-shadow: 0 0 8px rgba(214, 93, 14, 0.6);
-}
-
-/* Temperature */
-#temperature {
-    background-color: #d79921;
-    color: #282828;
-    padding: 0 10px;
-    margin: 0 5px;
-    border-radius: 5px;
-}
-
-#temperature.critical {
-    background-color: #fb4934;
-}
-
-/* Battery */
-#battery {
-    background-color: #98971a;
-    color: #282828;
-    padding: 0 10px;
-    margin: 0 5px;
-    border-radius: 5px;
-}
-
-#battery.charging,
-#battery.plugged {
-    background-color: #689d6a;
-}
-
-#battery.critical:not(.charging) {
-    background-color: #fb4934;
-    color: #ebdbb2;
-    animation-name: blink;
-    animation-duration: 0.5s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-}
-
-@keyframes blink {
-    to {
-        background-color: #282828;
-        color: #fb4934;
-    }
 }
 
 /* Network */
