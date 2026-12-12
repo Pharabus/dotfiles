@@ -5,10 +5,22 @@ conform.setup({
         cs = { "csharpier" },
         json = { "jq" },
         python = { "ruff_fix", "ruff_format" },
+        -- prettier only runs in projects that have their own prettier config (see `formatters`),
+        -- and the language server never formats these, so a project's style is never overridden.
+        javascript = { "prettier", lsp_format = "never" },
+        javascriptreact = { "prettier", lsp_format = "never" },
+        typescript = { "prettier", lsp_format = "never" },
+        typescriptreact = { "prettier", lsp_format = "never" },
+    },
+    formatters = {
+        prettier = { require_cwd = true },
+    },
+    -- Use the language server when no formatter is configured. A filetype can opt out with its own
+    -- `lsp_format`, as the JavaScript and TypeScript entries above do.
+    default_format_opts = {
+        lsp_format = "fallback",
     },
     format_on_save = {
-        lsp_fallback = true,
-        async = false,
         timeout_ms = 500,
     },
 })

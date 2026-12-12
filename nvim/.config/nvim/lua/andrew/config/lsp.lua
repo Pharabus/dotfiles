@@ -42,6 +42,21 @@ require("mason").setup({
     }
 })
 
+-- eslint only attaches in projects that have an eslint config. Apply its fixes before each save, so
+-- they run ahead of conform's format on save.
+vim.api.nvim_create_autocmd("BufWritePre", {
+    callback = function(args)
+        if #vim.lsp.get_clients({ bufnr = args.buf, name = "eslint" }) == 0 then
+            return
+        end
+        vim.lsp.buf.code_action({
+            context = { only = { "source.fixAll.eslint" }, diagnostics = {} },
+            apply = true,
+            bufnr = args.buf,
+        })
+    end,
+})
+
 local mason_lspconfig = require("mason-lspconfig")
 mason_lspconfig.setup({
     ensure_installed = {
@@ -50,6 +65,7 @@ mason_lspconfig.setup({
         "basedpyright",
         "ruff",
         "marksman",
+        "eslint",
     }
 })
 
