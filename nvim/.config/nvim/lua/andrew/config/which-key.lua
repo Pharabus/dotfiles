@@ -70,7 +70,7 @@ wk.add({
     { "<leader>gh", desc = "Diffview: file history" },
     { "<leader>gH", desc = "Diffview: repo history" },
     { "<leader>gc", desc = "Diffview: close" },
-    { "<leader>gb", desc = "Blame (git buffer) / run to cursor (dap)" },
+    { "<leader>gb", desc = "Blame (whole file)" },
     { "]h", desc = "Next hunk" },
     { "[h", desc = "Previous hunk" },
     { "<leader>hs", desc = "Stage hunk", mode = { "n", "v" } },
@@ -102,6 +102,7 @@ wk.add({
 
     -- debugging
     { "<leader>b", desc = "Toggle breakpoint" },
+    { "<leader>B", desc = "Debug: run to cursor" },
     { "<leader>?", desc = "Evaluate expression" },
     { "<F1>", desc = "Debug: continue" },
     { "<F2>", desc = "Debug: step into" },
