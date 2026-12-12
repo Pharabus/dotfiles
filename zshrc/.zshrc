@@ -6,7 +6,6 @@ source $ZSH/oh-my-zsh.sh
 
 # Keep PATH entries unique so re-sourcing this file doesn't duplicate them.
 typeset -U path
-export DOTNET_ROOT=/usr/share/dotnet
 
 export EDITOR=nvim
 alias vim="nvim"
