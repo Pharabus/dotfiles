@@ -69,6 +69,11 @@ vim.pack.add({
     { src = 'https://github.com/ice345/markdown-table-wrap.nvim', version = vim.version.range('1.x') },
     'https://github.com/folke/snacks.nvim',
     'https://github.com/Aietes/esp32.nvim',
+
+    -- keys, csv, github
+    'https://github.com/folke/which-key.nvim',
+    'https://github.com/hat0uma/csvview.nvim',
+    'https://github.com/pwntester/octo.nvim',
 })
 
 require("andrew.config.ui")
@@ -92,3 +97,6 @@ require("andrew.config.render-markdown")
 require("andrew.config.markdown-table-wrap")
 require("andrew.config.obsidian")
 require("andrew.config.esp32")
+require("andrew.config.csvview")
+require("andrew.config.octo")
+require("andrew.config.which-key")

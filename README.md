@@ -77,3 +77,13 @@ tmux sets each kitty window's title to its session name, which is how `hypr-proj
 - tmux windows: `Alt+Left` and `Alt+Right`.
 - tmux sessions: `Alt+Up` and `Alt+Down`.
 - Hyprland workspaces: `SUPER + 1..0`.
+
+## Neovim notes
+
+- Press `<leader>` (space) and wait to see which-key's list of available keys.
+- `<leader>tc` toggles an aligned table view for CSV files.
+- `<leader>G` is GitHub through octo.nvim, using the `gh` login.
+For GitHub Enterprise, run `gh auth login --hostname <host>` and set `GH_HOST` for that repo in `~/.zshrc.local`.
+- `<leader>hB` compares hunks against the branch point from the default branch.
+`<leader>hq` lists all hunks in the quickfix list, and `<leader>hR` resets the comparison.
+- obsidian.nvim loads the first time a markdown file inside a vault (a directory with `.obsidian`) is opened.
