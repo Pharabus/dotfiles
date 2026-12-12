@@ -1,112 +1,45 @@
-# Waybar Gruvbox Configuration
+# Waybar
 
-This configuration provides a Gruvbox-themed Waybar setup for Hyprland.
+Gruvbox-themed Waybar for Hyprland.
 
-## File Structure
+## Files
 
-```
-waybar/
-├── config/
-│   └── waybar.json          # Main configuration file
-├── style/
-│   └── gruvbox.css          # Gruvbox theme CSS
-└── README.md                # This file
-```
+- `config.jsonc` defines the bar, its modules and their formats.
+- `style.css` holds the Gruvbox colours and per-module styling.
 
-## Installation
+## Layout
 
-1. Copy the `config` and `style` directories to your Waybar configuration directory:
-   ```bash
-   cp -r config style ~/.config/waybar/
-   ```
+- **Left:** Hyprland workspaces (1 to 5 always shown).
+- **Center:** active window title, truncated at 50 characters.
+- **Right:** audio, network, CPU, memory, clock, notification indicator and system tray.
 
-2. Or alternatively, create symbolic links:
-   ```bash
-   ln -s $(pwd)/config/waybar.json ~/.config/waybar/config.json
-   ln -s $(pwd)/style/gruvbox.css ~/.config/waybar/style.css
-   ```
+## Behaviour
 
-## Configuration Features
-
-### Modules Included
-
-- **Left**: Workspaces, Mode, Scratchpad
-- **Center**: Window title
-- **Right**: Audio, Network, CPU, Memory, Temperature, Battery, Clock, System tray
-
-### Gruvbox Colors
-
-- **Background**: `#282828` (Dark0)
-- **Foreground**: `#ebdbb2` (Light1)
-- **Accent**: `#98971a` (Green)
-- **Additional colors**: Red, Orange, Yellow, Blue, Purple, Aqua for different modules
-
-### Workspace Icons
-
-- Workspace 1: Terminal icon
-- Workspace 2: Web browser icon
-- Workspace 3: Files icon
-- Workspace 4: Music icon
-- Workspace 5: Video icon
-
-## Customization
-
-### Fonts
-
-The configuration uses JetBrains Mono and Fira Code. Make sure you have these fonts installed:
-
-```bash
-# On Arch Linux
-sudo pacman -S ttf-jetbrains-mono ttf-fira-code
-
-# On Ubuntu/Debian
-sudo apt install fonts-jetbrains-mono fonts-firacode
-```
-
-### Colors
-
-You can customize the colors by editing the CSS file. The main Gruvbox colors are:
-
-- Dark: `#282828`, `#3c3836`, `#504945`, `#665c54`
-- Light: `#ebdbb2`, `#d5c4a1`, `#bdae93`, `#a89984`
-- Colors: `#fb4934` (red), `#fabd2f` (yellow), `#b8bb26` (green), `#83a598` (blue), `#d3869b` (purple), `#8ec07c` (aqua)
-
-### Module Configuration
-
-Edit `config/waybar.json` to:
-- Add or remove modules
-- Adjust module positioning
-- Change format strings
-- Modify tooltips and interactions
+- Clicking the audio module opens `pavucontrol`.
+- Clicking the clock toggles between the calendar tooltip format and a plain date.
+- The notification icon talks to swaync.
+- Left click toggles the notification panel, and right click toggles do-not-disturb.
 
 ## Dependencies
 
-Make sure you have the following installed:
-- Waybar
-- Font Awesome (for icons)
-- JetBrains Mono or Fira Code fonts
-- pavucontrol (for audio control)
+- `waybar` built with Hyprland support.
+- FiraCode Nerd Font, which provides every icon and the font used in `style.css`.
+- `pavucontrol` for the audio click action.
+- `swaync`, which provides `swaync-client` for the notification module.
 
-## Usage
+## Running
 
-1. Restart Waybar to apply the configuration:
-   ```bash
-   killall waybar
-   waybar &
-   ```
+Waybar is started by its systemd user unit, `waybar.service`, which is enabled on this machine.
+Hyprland's autostart does not launch it.
+Restart it to apply config changes.
 
-2. Or if using a Hyprland configuration, add to your `hyprland.conf`:
-   ```
-   exec-once = waybar
-   ```
+```sh
+systemctl --user restart waybar.service
+```
 
-## Troubleshooting
+## Unused module definitions
 
-- If icons don't show up, install Font Awesome: `sudo pacman -S ttf-font-awesome`
-- If the temperature module doesn't work, adjust the `hwmon-path` in the config
-- For battery issues on desktop systems, remove the battery module from the config
-- If colors don't match, ensure you're using the correct CSS file path
-
-## License
-
-This configuration is provided as-is. Feel free to modify and share.
+`config.jsonc` still defines `temperature`, `battery`, `hyprland/mode` and `hyprland/scratchpad`.
+None of them are listed in `modules-left`, `modules-center` or `modules-right`, so they do not appear.
+Add a module name to one of those lists to enable it.
+The temperature module reads `/sys/class/hwmon/hwmon2/temp1_input`, and that path may differ between machines.
