@@ -7,9 +7,9 @@ Each top-level directory is a [GNU Stow](https://www.gnu.org/software/stow/) pac
 
 | Package | Installs to | Notes |
 |---|---|---|
-| `bin` | `~/.local/bin` | `tmux-sessionizer` (project picker for tmux) and `hypr-project` (project per Hyprland workspace). |
+| `bin` | `~/.local/bin` | `tmux-sessionizer`, the project picker for tmux. |
 | `git` | `~/.gitconfig`, `~/.config/git/ignore` | Identity and global ignore. |
-| `hypr` | `~/.config/hypr` | Hyprland (Lua config), hypridle, hyprlock, hyprpaper and wallpapers. |
+| `hypr` | `~/.config/hypr`, `~/.local/bin` | Hyprland (Lua config), hypridle, hyprlock, hyprpaper, wallpapers and `hypr-project` (project per workspace). |
 | `kitty` | `~/.config/kitty` | Terminal, FiraCode Nerd Font. |
 | `nvim` | `~/.config/nvim` | Neovim using the built-in `vim.pack` plugin manager. |
 | `rofi` | `~/.config/rofi` | Launcher, gruvbox-dark-hard system theme. |
