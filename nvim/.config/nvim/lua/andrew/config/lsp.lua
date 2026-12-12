@@ -49,6 +49,7 @@ mason_lspconfig.setup({
         "ts_ls",
         "basedpyright",
         "ruff",
+        "marksman",
     }
 })
 

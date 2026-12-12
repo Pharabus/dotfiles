@@ -21,7 +21,7 @@ require('dap-cs').setup({
         },
     },
     netcoredbg = {
-        path = "/home/andrew/.local/share/nvim/mason/packages/netcoredbg/netcoredbg"
+        path = vim.fn.stdpath("data") .. "/mason/packages/netcoredbg/netcoredbg"
     }
 })
 
