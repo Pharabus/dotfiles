@@ -25,7 +25,13 @@ vim.keymap.set("i", "<C-c>", "<Esc>")
 
 vim.keymap.set("n", "Q", "<nop>")
 vim.keymap.set("n", "<C-f>", function()
-    vim.system({ "tmux", "display-popup", "-E", "-w", "60%", "-h", "60%", vim.fn.expand("~/.local/bin/tmux-sessionizer") })
+    local pane = vim.env.TMUX_PANE
+    if not pane then
+        vim.notify("Not inside tmux", vim.log.levels.WARN)
+        return
+    end
+    -- -t pane makes tmux pick this pane's own client, not the most recently active one (another workspace)
+    vim.system({ "tmux", "display-popup", "-t", pane, "-E", "-w", "60%", "-h", "60%", vim.fn.expand("~/.local/bin/tmux-sessionizer") })
 end)
 vim.keymap.set("n", "<leader>f", vim.lsp.buf.format)
 
