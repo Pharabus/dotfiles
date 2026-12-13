@@ -85,7 +85,9 @@ require("blink.cmp").setup({
 
 local opts = {}
 vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+vim.keymap.set("n", "K", function()
+    vim.lsp.buf.hover({ max_width = 90, max_height = 25 })
+end, opts)
 vim.keymap.set("n", "<leader>vws", vim.lsp.buf.workspace_symbol, opts)
 vim.keymap.set("n", "<leader>vd", vim.diagnostic.open_float, opts)
 vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1 }) end, opts)
