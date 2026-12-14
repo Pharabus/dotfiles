@@ -12,7 +12,7 @@ focused=$(aerospace list-workspaces --focused 2>/dev/null)
 [[ -n "$focused" ]] || exit 0
 
 args=()
-for i in 1 2 3 4 5 6 7 8 9 10 S; do
+for i in 1 2 3 4 5 6 7 8 9 10 S Z; do
     count=0
     label=
     while IFS= read -r line; do
@@ -28,6 +28,7 @@ for i in 1 2 3 4 5 6 7 8 9 10 S; do
 
     [[ $i == 1 ]] && label=general
     [[ $i == S ]] && label=scratch
+    [[ $i == Z ]] && label=zoom
     (( ${#label} > 18 )) && label="${label[1,17]}…"
     text="$i"
     [[ -n "$label" ]] && text="$i $label"

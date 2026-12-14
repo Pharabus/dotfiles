@@ -49,6 +49,9 @@ preset = 'qwerty'
 9 = ['dell', 'main']
 10 = ['dell', 'main']
 S = ['dell', 'main']
+# Zoom lives on the MacBook screen while docked, so the Dell stays free for work and for sharing.
+# Undocked, there is no Dell and it falls back to the only screen.
+Z = ['built-in', 'dell', 'main']
 
 # Scripts started from here (aerospace-project) need Homebrew on PATH.
 [exec]
@@ -89,11 +92,13 @@ if.app-id = 'net.kovidgoyal.kitty'
 if.window-title-regex-substring = '^project-picker$'
 run = 'layout floating'
 
-# Apps that should not be tiled.
+# Zoom: every Zoom window floats on workspace Z, which is pinned to the MacBook screen.
+# See "Testing the Zoom setup" in the README, especially screen sharing the Dell.
 [[on-window-detected]]
 if.app-id = 'us.zoom.xos'
-run = 'layout floating'
+run = ['layout floating', 'move-node-to-workspace Z']
 
+# Apps that should not be tiled.
 [[on-window-detected]]
 if.app-id = 'com.okta.mobile'
 run = 'layout floating'
@@ -177,6 +182,10 @@ alt-tab = 'workspace-back-and-forth'
 # Scratch workspace (Hyprland: the "magic" special workspace)
 alt-s = 'workspace S'
 alt-shift-s = 'move-node-to-workspace S'
+
+# Zoom workspace (the MacBook screen while docked)
+alt-z = 'workspace Z'
+alt-shift-z = 'move-node-to-workspace Z'
 
 # Reload this file
 alt-shift-r = 'reload-config'

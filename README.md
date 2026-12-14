@@ -115,6 +115,33 @@ Docked, set the Dell as the main display in System Settings > Displays > Arrange
 Undocked, the built-in display becomes main again by itself.
 The built-in display has a notch in the middle of the bar, so the window title moves from the centre to the left when no Dell is connected.
 
+## Zoom workspace (macOS)
+
+Workspace `Z` is pinned to the MacBook screen while docked, and every Zoom window floats there.
+You work on the Dell while the call stays on the MacBook screen.
+Undocked, `Z` falls back to the only screen.
+`Alt + Z` focuses it, which also moves keyboard focus to the MacBook screen.
+`Alt + Shift + Z` sends the current window to it.
+
+## Testing the Zoom setup (macOS)
+
+Not tested yet.
+Sharing the Dell screen from Zoom is the key use case, so test it before relying on the setup in a real meeting.
+Start a meeting on your own (Zoom lets you start one with nobody else in it), docked with the lid open, and check each of these.
+
+1. Zoom opens on the MacBook screen and the Dell stays free.
+2. Starting a screen share offers the Dell screen, and the share picker window is usable.
+3. While sharing the Dell, the Zoom controls and the "you are sharing" bar are on the MacBook screen and do not cover the shared screen.
+4. Switching workspaces on the Dell with `Alt + 1..0` keeps sharing, and the share follows what the Dell shows.
+5. Sharing a single window instead of the screen: switching away from that window's workspace hides it, so check what the audience sees.
+6. The chat and participants windows do not get stuck off screen or on the wrong monitor.
+7. Zoom's own keyboard shortcuts still work next to the `Alt` bindings, and `Alt + Z` and `Alt + Shift + Z` behave.
+8. Ending the meeting closes the windows cleanly, with no stray empty `Z` workspace on the bar.
+9. Undocked (Dell unplugged), Zoom opens on the single screen and sharing still works.
+10. `Alt + Shift + E` (the kill switch) restores normal window behaviour mid-call.
+
+If sharing misbehaves, the safest fallback is to remove the `move-node-to-workspace Z` part of the Zoom rule and keep `layout floating`, so Zoom floats on whichever screen you are on.
+
 ## macOS key bindings
 
 Alt replaces SUPER.
@@ -133,6 +160,7 @@ Alt+Arrow keys belong to tmux, so directional focus uses Ctrl+Alt.
 | `Alt + J` | Toggle split orientation. |
 | `Alt + S` / `Alt + Shift + S` | Go to, or send the window to, the scratch workspace. |
 | `Alt + Tab` | Previous workspace. |
+| `Alt + Z` / `Alt + Shift + Z` | Go to, or send the window to, the Zoom workspace on the MacBook screen. |
 | `Alt + L` | Sleep the display (locks if a password is required on wake). |
 | `Alt + Shift + R` | Reload the AeroSpace config. |
 
