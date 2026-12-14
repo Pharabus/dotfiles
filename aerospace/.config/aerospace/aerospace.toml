@@ -1,0 +1,182 @@
+# AeroSpace: tiling window manager for macOS, the counterpart of the Hyprland config.
+# Reference: https://nikitabobko.github.io/AeroSpace/guide
+#
+# Layout mirrors Hyprland: Alt replaces SUPER (Cmd would clash with macOS shortcuts).
+# Workspace 1 is "general" (Slack, Chrome, ...), workspaces 2 to 10 are projects opened by aerospace-project.
+# Alt+Left/Right/Up/Down are taken by tmux, so directional focus uses Ctrl+Alt.
+
+start-at-login = true
+
+# Runs once when AeroSpace starts, so at login. -g keeps the apps from stealing focus.
+# Where each app ends up is decided by the on-window-detected rules below.
+after-startup-command = [
+    'exec-and-forget borders active_color=0xff8ec07c inactive_color=0xff3c3836 width=4.0',
+    'exec-and-forget open -g -a Slack',
+    'exec-and-forget open -g -a "Google Chrome"',
+    'exec-and-forget open -g -a Obsidian',
+    'exec-and-forget open -g -a KeePassXC',
+    'workspace 1',
+]
+
+# Keep the bar in sync (see sketchybar/.config/sketchybar/plugins/workspaces.sh).
+exec-on-workspace-change = ['/bin/bash', '-c',
+    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
+]
+on-focus-changed = ['exec-and-forget sketchybar --trigger aerospace_focus_change']
+
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+accordion-padding = 30
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+automatically-unhide-macos-hidden-apps = false
+
+[key-mapping]
+preset = 'qwerty'
+
+# Docked, every workspace lives on the Dell, even with the lid open.
+# Undocked, nothing matches 'dell' and the workspaces fall back to the main (built-in) display.
+# Patterns are regexes matched against the monitor name (see `aerospace list-monitors`).
+[workspace-to-monitor-force-assignment]
+1 = ['dell', 'main']
+2 = ['dell', 'main']
+3 = ['dell', 'main']
+4 = ['dell', 'main']
+5 = ['dell', 'main']
+6 = ['dell', 'main']
+7 = ['dell', 'main']
+8 = ['dell', 'main']
+9 = ['dell', 'main']
+10 = ['dell', 'main']
+S = ['dell', 'main']
+
+# Scripts started from here (aerospace-project) need Homebrew on PATH.
+[exec]
+inherit-env-vars = true
+[exec.env-vars]
+PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
+
+# outer.top leaves room for SketchyBar. Tune it to the bar height and the notch.
+[gaps]
+inner.horizontal = 10
+inner.vertical = 10
+outer.left = 10
+outer.bottom = 10
+outer.right = 10
+outer.top = 44
+
+# Window rules. Each app-id is the bundle identifier (mdls -name kMDItemCFBundleIdentifier -raw /Applications/X.app).
+# General workspace: these apps always open on workspace 1.
+[[on-window-detected]]
+if.app-id = 'com.tinyspeck.slackmacgap'
+run = 'move-node-to-workspace 1'
+
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome'
+run = 'move-node-to-workspace 1'
+
+[[on-window-detected]]
+if.app-id = 'md.obsidian'
+run = 'move-node-to-workspace 1'
+
+[[on-window-detected]]
+if.app-id = 'org.keepassxc.keepassxc'
+run = 'move-node-to-workspace 1'
+
+# The project picker window opened by aerospace-project floats.
+[[on-window-detected]]
+if.app-id = 'net.kovidgoyal.kitty'
+if.window-title-regex-substring = '^project-picker$'
+run = 'layout floating'
+
+# Apps that should not be tiled.
+[[on-window-detected]]
+if.app-id = 'us.zoom.xos'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.okta.mobile'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.jamfsoftware.selfservice.mac'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.microsoft.AzureVpnMac'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.microsoft.rdc.macos'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.systempreferences'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = 'layout floating'
+
+[mode.main.binding]
+# Kill switch: turns every binding and all tiling off, and stays active while off.
+alt-shift-e = 'enable toggle'
+
+# Apps and windows (Hyprland: T, C, V, J, L)
+alt-t = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitty'
+alt-c = 'close'
+alt-v = 'layout floating tiling'
+alt-j = 'layout horizontal vertical'
+alt-l = 'exec-and-forget pmset displaysleepnow'
+
+# Project picker (Hyprland: SUPER+SHIFT+P)
+alt-shift-p = 'exec-and-forget ~/.local/bin/aerospace-project'
+
+# Focus
+ctrl-alt-left = 'focus left'
+ctrl-alt-right = 'focus right'
+ctrl-alt-up = 'focus up'
+ctrl-alt-down = 'focus down'
+
+# Move windows within the workspace
+ctrl-alt-shift-left = 'move left'
+ctrl-alt-shift-right = 'move right'
+ctrl-alt-shift-up = 'move up'
+ctrl-alt-shift-down = 'move down'
+
+# Resize
+alt-minus = 'resize smart -50'
+alt-equal = 'resize smart +50'
+
+# Workspaces 1-10 (Alt+0 is workspace 10)
+alt-1 = 'workspace 1'
+alt-2 = 'workspace 2'
+alt-3 = 'workspace 3'
+alt-4 = 'workspace 4'
+alt-5 = 'workspace 5'
+alt-6 = 'workspace 6'
+alt-7 = 'workspace 7'
+alt-8 = 'workspace 8'
+alt-9 = 'workspace 9'
+alt-0 = 'workspace 10'
+
+alt-shift-1 = 'move-node-to-workspace 1'
+alt-shift-2 = 'move-node-to-workspace 2'
+alt-shift-3 = 'move-node-to-workspace 3'
+alt-shift-4 = 'move-node-to-workspace 4'
+alt-shift-5 = 'move-node-to-workspace 5'
+alt-shift-6 = 'move-node-to-workspace 6'
+alt-shift-7 = 'move-node-to-workspace 7'
+alt-shift-8 = 'move-node-to-workspace 8'
+alt-shift-9 = 'move-node-to-workspace 9'
+alt-shift-0 = 'move-node-to-workspace 10'
+
+# Previous workspace
+alt-tab = 'workspace-back-and-forth'
+
+# Scratch workspace (Hyprland: the "magic" special workspace)
+alt-s = 'workspace S'
+alt-shift-s = 'move-node-to-workspace S'
+
+# Reload this file
+alt-shift-r = 'reload-config'

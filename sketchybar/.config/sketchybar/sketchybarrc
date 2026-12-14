@@ -1,0 +1,122 @@
+#!/bin/zsh
+# SketchyBar: the counterpart of the waybar config. Gruvbox pills, FiraCode Nerd Font.
+# Left: workspaces labelled with their project (workspace 1 is "general").
+# Center: focused window title.
+# Right: volume, network, CPU, memory, clock.
+# Hide the macOS menu bar in System Settings > Control Center > "Automatically hide and show the menu bar".
+
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+
+# Gruvbox, the same colours as waybar/style.css (0xAARRGGBB).
+BG=0xff282828
+BG1=0xff3c3836
+BG2=0xff504945
+FG=0xffebdbb2
+GRAY=0xff928374
+YELLOW=0xffd79921
+DARK=0xff282828
+RED=0xffcc241d
+ORANGE=0xffd65d0e
+BLUE=0xff458588
+PURPLE=0xffb16286
+CLOCK=0xff665c54
+
+FONT="FiraCode Nerd Font"
+
+# The bar is drawn on the main display only. Docked, drag the menu bar onto the Dell in
+# System Settings > Displays > Arrange, so that the Dell is the main display.
+sketchybar --bar \
+    display=main \
+    position=top \
+    height=34 \
+    color=$BG \
+    padding_left=5 \
+    padding_right=5
+
+sketchybar --default \
+    updates=when_shown \
+    icon.font="$FONT:Regular:15.0" \
+    icon.color=$FG \
+    label.font="$FONT:Regular:14.0" \
+    label.color=$FG \
+    padding_left=4 \
+    padding_right=4 \
+    icon.padding_left=8 \
+    icon.padding_right=4 \
+    label.padding_left=0 \
+    label.padding_right=8 \
+    background.height=24 \
+    background.corner_radius=12
+
+sketchybar --add event aerospace_workspace_change
+sketchybar --add event aerospace_focus_change
+
+# Workspaces. One item per workspace, all updated together by the hidden workspaces driver item.
+for i in 1 2 3 4 5 6 7 8 9 10 S; do
+    sketchybar --add item space.$i left \
+        --set space.$i \
+            drawing=off \
+            icon.drawing=off \
+            label.padding_left=10 \
+            label.padding_right=10 \
+            background.color=$BG1 \
+            background.corner_radius=5 \
+            label.color=$GRAY \
+            click_script="aerospace workspace $i"
+done
+
+sketchybar --add item workspaces left \
+    --set workspaces \
+        drawing=off \
+        updates=on \
+        update_freq=2 \
+        script="$PLUGIN_DIR/workspaces.sh" \
+    --subscribe workspaces aerospace_workspace_change aerospace_focus_change system_woke
+
+# Focused window title.
+sketchybar --add item title center \
+    --set title \
+        icon.drawing=off \
+        label.padding_left=10 \
+        label.padding_right=10 \
+        background.color=$BG1 \
+        background.corner_radius=5 \
+        update_freq=5 \
+        script="$PLUGIN_DIR/title.sh" \
+    --subscribe title aerospace_focus_change front_app_switched
+
+# Right side. Items are added right to left, so the clock ends up rightmost.
+sketchybar --add item clock right \
+    --set clock \
+        icon=$'' \
+        icon.color=$FG \
+        label.color=$FG \
+        background.color=$CLOCK \
+        update_freq=15 \
+        script="$PLUGIN_DIR/clock.sh" \
+    --add item memory right \
+    --set memory \
+        icon=$'\U000f035b' \
+        background.color=$ORANGE \
+        update_freq=5 \
+        script="$PLUGIN_DIR/memory.sh" \
+    --add item cpu right \
+    --set cpu \
+        icon=$'' \
+        background.color=$RED \
+        update_freq=5 \
+        script="$PLUGIN_DIR/cpu.sh" \
+    --add item network right \
+    --set network \
+        background.color=$BLUE \
+        update_freq=10 \
+        script="$PLUGIN_DIR/network.sh" \
+    --subscribe network wifi_change system_woke \
+    --add item volume right \
+    --set volume \
+        background.color=$PURPLE \
+        script="$PLUGIN_DIR/volume.sh" \
+        click_script="open -a 'System Settings' /System/Library/PreferencePanes/Sound.prefPane" \
+    --subscribe volume volume_change
+
+sketchybar --update

@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Open or jump to a project, one kitty window per AeroSpace workspace (macOS counterpart of hypr-project).
+#
+# usage: aerospace-project [directory] [--dry-run]
+#
+# With no directory, a floating kitty window runs fzf over the direct subdirectories of each root in
+# $TMUX_SESSIONIZER_ROOTS (colon separated).
+# If a kitty window titled with the project's tmux session name already exists, it is focused, which also
+# switches to its workspace.
+# Otherwise a kitty running tmux-sessionizer opens on the current workspace, or the first empty workspace
+# when the current one is in use.
+# Workspace 1 is the general workspace and is never used for projects.
+# tmux sets the kitty window title to the session name (set-titles), which is how windows are found.
+# SketchyBar reads the same titles to label the workspaces.
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$PATH"
+
+roots="${TMUX_SESSIONIZER_ROOTS:-$HOME/source/repos:$HOME/source/Projects}"
+sessionizer="$HOME/.local/bin/tmux-sessionizer"
+kitty=/Applications/kitty.app/Contents/MacOS/kitty
+first_workspace=2
+last_workspace=10
+picker_title=project-picker
+
+dry_run=0
+mode=open
+directory=
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run) dry_run=1 ;;
+        --pick) mode=pick ;;
+        *) directory="$arg" ;;
+    esac
+done
+
+run() {
+    echo "$*"
+    [[ $dry_run -eq 1 ]] || "$@"
+}
+
+# Number of windows on a workspace, ignoring the picker window.
+workspace_windows() {
+    aerospace list-windows --workspace "$1" --format '%{window-title}' | grep -vxc "$picker_title" || true
+}
+
+# Spawn the picker window. It runs this script again with --pick.
+if [[ -z "$directory" && "$mode" == open ]]; then
+    echo "$kitty --title $picker_title $0 --pick"
+    if [[ $dry_run -eq 0 ]]; then
+        nohup "$kitty" --title "$picker_title" "$0" --pick >/dev/null 2>&1 &
+    fi
+    exit 0
+fi
+
+if [[ -z "$directory" ]]; then
+    command -v fzf >/dev/null || { echo "aerospace-project: fzf is required" >&2; read -rn1; exit 1; }
+    dirs=()
+    IFS=: read -ra root_list <<< "$roots"
+    for root in "${root_list[@]}"; do
+        [[ -d "$root" ]] && dirs+=("$root")
+    done
+    [[ ${#dirs[@]} -gt 0 ]] || { echo "aerospace-project: no roots found in: $roots" >&2; read -rn1; exit 1; }
+    directory=$(find "${dirs[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sort | fzf --prompt='project> ') || exit 0
+fi
+
+[[ -d "$directory" ]] || { echo "aerospace-project: not a directory: $directory" >&2; exit 1; }
+directory=$(cd "$directory" && pwd)
+
+# tmux session names cannot contain "." or ":".
+name=$(basename "$directory" | tr '.:' '__')
+
+# Focus an existing window for this project. Tabs separate the fields because titles contain spaces.
+existing=$(aerospace list-windows --all --format "%{window-id}%{tab}%{app-bundle-id}%{tab}%{window-title}" \
+    | awk -F'\t' -v t="$name" '$2 == "net.kovidgoyal.kitty" && $3 == t { print $1; exit }')
+if [[ -n "$existing" ]]; then
+    run aerospace focus --window-id "$existing"
+    exit 0
+fi
+
+current=$(aerospace list-workspaces --focused)
+target=
+if [[ "$current" =~ ^[0-9]+$ && "$current" -ge $first_workspace && "$current" -le $last_workspace \
+    && "$(workspace_windows "$current")" -eq 0 ]]; then
+    target=$current
+else
+    for ((i = first_workspace; i <= last_workspace; i++)); do
+        if [[ "$(workspace_windows "$i")" -eq 0 ]]; then
+            target=$i
+            break
+        fi
+    done
+fi
+[[ -n "$target" ]] || { echo "aerospace-project: no empty workspace ($first_workspace to $last_workspace)" >&2; exit 1; }
+
+# A new window opens on the focused workspace.
+run aerospace workspace "$target"
+echo "$kitty $sessionizer $directory"
+if [[ $dry_run -eq 0 ]]; then
+    nohup "$kitty" "$sessionizer" "$directory" >/dev/null 2>&1 &
+fi

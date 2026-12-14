@@ -1,21 +1,23 @@
 # dotfiles
 
-My configuration files for an Arch Linux desktop running Hyprland.
+My configuration files for an Arch Linux desktop running Hyprland, and for a Mac running AeroSpace and SketchyBar.
 Each top-level directory is a [GNU Stow](https://www.gnu.org/software/stow/) package that mirrors the layout of `$HOME`.
 
 ## Packages
 
 | Package | Installs to | Notes |
 |---|---|---|
+| `aerospace` | `~/.config/aerospace`, `~/.local/bin` | macOS only. AeroSpace tiling config, general workspace rules and `aerospace-project` (project per workspace). |
 | `bin` | `~/.local/bin` | `tmux-sessionizer`, the project picker for tmux. |
 | `git` | `~/.gitconfig`, `~/.config/git/ignore` | Identity and global ignore. |
-| `hypr` | `~/.config/hypr`, `~/.local/bin` | Hyprland (Lua config), hypridle, hyprlock, hyprpaper, wallpapers and `hypr-project` (project per workspace). |
+| `hypr` | `~/.config/hypr`, `~/.local/bin` | Linux only. Hyprland (Lua config), hypridle, hyprlock, hyprpaper, wallpapers and `hypr-project` (project per workspace). |
 | `kitty` | `~/.config/kitty` | Terminal, FiraCode Nerd Font. |
 | `nvim` | `~/.config/nvim` | Neovim using the built-in `vim.pack` plugin manager. |
-| `rofi` | `~/.config/rofi` | Launcher, gruvbox-dark-hard system theme. |
-| `systemd` | `~/.config/systemd/user` | User units that run tmux at boot and save its sessions. |
+| `rofi` | `~/.config/rofi` | Linux only. Launcher, gruvbox-dark-hard system theme. |
+| `sketchybar` | `~/.config/sketchybar` | macOS only. Status bar with the same gruvbox look as waybar. |
+| `systemd` | `~/.config/systemd/user` | Linux only. User units that run tmux at boot and save its sessions. |
 | `tmux` | `~/.tmux.conf` | Gruvbox theme, resurrect and continuum. |
-| `waybar` | `~/.config/waybar` | Status bar, gruvbox theme. |
+| `waybar` | `~/.config/waybar` | Linux only. Status bar, gruvbox theme. |
 | `zshrc` | `~/.zshrc` | oh-my-zsh with autosuggestions and syntax highlighting. |
 
 ## Install
@@ -25,7 +27,18 @@ Clone the repo into `~/dotfiles` and stow the packages you want.
 ```sh
 git clone https://github.com/pharabus/dotfiles ~/dotfiles
 cd ~/dotfiles
+```
+
+On Arch Linux:
+
+```sh
 stow -t ~ bin git hypr kitty nvim rofi systemd tmux waybar zshrc
+```
+
+On macOS:
+
+```sh
+stow -t ~ aerospace bin git kitty nvim sketchybar tmux zshrc
 ```
 
 Stow refuses to overwrite existing files, so move any existing config out of the way first.
@@ -40,6 +53,12 @@ Stow refuses to overwrite existing files, so move any existing config out of the
 - FiraCode Nerd Font.
 - `fzf` for `tmux-sessionizer`.
 - `rofi` and Python 3 for `hypr-project` (Linux and Hyprland only).
+- On macOS, install the window manager and bar with Homebrew.
+  - `brew install --cask nikitabobko/tap/aerospace`
+  - `brew install felixkratz/formulae/sketchybar felixkratz/formulae/borders`
+  - `brew services start sketchybar`
+  - AeroSpace needs Accessibility permission in System Settings > Privacy & Security.
+  - Hide the macOS menu bar (Control Center > "Automatically hide and show the menu bar") so SketchyBar replaces it.
 
 ## tmux at boot
 
@@ -71,12 +90,59 @@ If a kitty window for that project exists, it focuses it.
 Otherwise it opens a kitty running `tmux-sessionizer` on the current workspace, or the first empty one, and labels the workspace with the project name in waybar.
 tmux sets each kitty window's title to its session name, which is how `hypr-project` finds the window.
 
+On macOS, `Alt + Shift + P` runs `aerospace-project`.
+It behaves like `hypr-project`, except that the picker is a floating kitty window running fzf instead of rofi.
+Projects use workspaces 2 to 10, because workspace 1 is the general workspace.
+SketchyBar labels each workspace with the project name, found from the kitty window title.
+
+## General workspace (macOS)
+
+Workspace 1 holds general apps such as Slack and Chrome.
+`aerospace.toml` opens them at login (`after-startup-command`) and keeps their windows on workspace 1 (`on-window-detected`).
+Edit those two lists to change which apps live there.
+Find an app's id with `mdls -name kMDItemCFBundleIdentifier -raw /Applications/<App>.app`.
+Apps that should not be tiled, such as Zoom, have a `layout floating` rule in the same file.
+
+## Displays (macOS)
+
+Docked, the Dell is the only display in use.
+`aerospace.toml` pins every workspace to a monitor matching `dell`, so the MacBook screen stays empty even with the lid open.
+Undocked, no monitor matches and the workspaces fall back to the built-in display.
+Edit the pattern in `[workspace-to-monitor-force-assignment]` and in `sketchybar/.config/sketchybar/plugins/title.sh` if the monitor changes (`aerospace list-monitors` shows the names).
+
+SketchyBar draws on the main display only.
+Docked, set the Dell as the main display in System Settings > Displays > Arrange, by dragging the white menu bar onto it.
+Undocked, the built-in display becomes main again by itself.
+The built-in display has a notch in the middle of the bar, so the window title moves from the centre to the left when no Dell is connected.
+
+## macOS key bindings
+
+Alt replaces SUPER.
+Alt+Arrow keys belong to tmux, so directional focus uses Ctrl+Alt.
+`Alt + Shift + E` toggles AeroSpace off and on, which is the kill switch if a window misbehaves.
+
+| Keys | Action |
+|---|---|
+| `Alt + 1..0` | Switch to workspace 1 to 10. |
+| `Alt + Shift + 1..0` | Move the window to workspace 1 to 10. |
+| `Ctrl + Alt + arrows` | Focus the window in that direction. |
+| `Ctrl + Alt + Shift + arrows` | Move the window in that direction. |
+| `Alt + T` | New kitty. |
+| `Alt + C` | Close the window. |
+| `Alt + V` | Toggle floating. |
+| `Alt + J` | Toggle split orientation. |
+| `Alt + S` / `Alt + Shift + S` | Go to, or send the window to, the scratch workspace. |
+| `Alt + Tab` | Previous workspace. |
+| `Alt + L` | Sleep the display (locks if a password is required on wake). |
+| `Alt + Shift + R` | Reload the AeroSpace config. |
+
 ## Navigation
 
 - kitty tabs: `Ctrl+Shift+Left` and `Ctrl+Shift+Right`.
 - tmux windows: `Alt+Left` and `Alt+Right`.
 - tmux sessions: `Alt+Up` and `Alt+Down`.
 - Hyprland workspaces: `SUPER + 1..0`.
+- AeroSpace workspaces: `Alt + 1..0`.
 
 ## Neovim notes
 
