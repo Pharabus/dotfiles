@@ -114,6 +114,7 @@ SketchyBar draws on the main display only.
 Docked, set the Dell as the main display in System Settings > Displays > Arrange, by dragging the white menu bar onto it.
 Undocked, the built-in display becomes main again by itself.
 The built-in display has a notch in the middle of the bar, so the window title moves from the centre to the left when no Dell is connected.
+It is also shortened to end before the notch, and hidden when the workspaces leave no room.
 
 ## Zoom workspace (macOS)
 
@@ -125,8 +126,13 @@ Undocked, `Z` falls back to the only screen.
 
 ## Testing the Zoom setup (macOS)
 
-Not tested yet.
-Sharing the Dell screen from Zoom is the key use case, so test it before relying on the setup in a real meeting.
+Partly tested on 2026-12-16 with a solo meeting.
+Sharing the Dell screen from Zoom is the key use case, so finish the checks that need a second participant before relying on the setup in a real meeting.
+
+Done and working: steps 1 to 4, starting a share of a single window, and steps 6, 7, 8, 9 and 10 (reported as working by the person testing, not measured).
+After the undocked test, the re-dock was checked from the command line: workspaces 1 and 2 returned to the Dell, `Z` to the MacBook screen, and the bar title to the centre.
+Not confirmed: what an audience sees, for the screen share while switching workspaces and for a shared window after switching to another workspace (step 5).
+Both need a second participant.
 Start a meeting on your own (Zoom lets you start one with nobody else in it), docked with the lid open, and check each of these.
 
 1. Zoom opens on the MacBook screen and the Dell stays free.
