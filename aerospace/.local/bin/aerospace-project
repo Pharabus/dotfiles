@@ -4,7 +4,7 @@
 # usage: aerospace-project [directory] [--dry-run]
 #
 # With no directory, a floating kitty window runs fzf over the direct subdirectories of each root in
-# $TMUX_SESSIONIZER_ROOTS (colon separated).
+# $TMUX_SESSIONIZER_ROOTS (colon separated), and this script waits for it to close.
 # If a kitty window titled with the project's tmux session name already exists, it is focused, which also
 # switches to its workspace.
 # Otherwise a kitty running tmux-sessionizer opens on the current workspace, or the first empty workspace
@@ -12,6 +12,9 @@
 # Workspace 1 is the general workspace and is never used for projects.
 # tmux sets the kitty window title to the session name (set-titles), which is how windows are found.
 # SketchyBar reads the same titles to label the workspaces.
+#
+# The project kitty is started from this script and never from inside the picker window, because kitty
+# kills everything started from a window when that window closes.
 set -euo pipefail
 
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$PATH"
@@ -24,14 +27,15 @@ last_workspace=10
 picker_title=project-picker
 
 dry_run=0
-mode=open
+pick_file=
 directory=
-for arg in "$@"; do
-    case "$arg" in
+while [[ $# -gt 0 ]]; do
+    case "$1" in
         --dry-run) dry_run=1 ;;
-        --pick) mode=pick ;;
-        *) directory="$arg" ;;
+        --pick) pick_file="$2"; shift ;;
+        *) directory="$1" ;;
     esac
+    shift
 done
 
 run() {
@@ -39,21 +43,8 @@ run() {
     [[ $dry_run -eq 1 ]] || "$@"
 }
 
-# Number of windows on a workspace, ignoring the picker window.
-workspace_windows() {
-    aerospace list-windows --workspace "$1" --format '%{window-title}' | grep -vxc "$picker_title" || true
-}
-
-# Spawn the picker window. It runs this script again with --pick.
-if [[ -z "$directory" && "$mode" == open ]]; then
-    echo "$kitty --title $picker_title $0 --pick"
-    if [[ $dry_run -eq 0 ]]; then
-        nohup "$kitty" --title "$picker_title" "$0" --pick >/dev/null 2>&1 &
-    fi
-    exit 0
-fi
-
-if [[ -z "$directory" ]]; then
+# Runs inside the picker window: choose a project with fzf and write it to the file given to --pick.
+if [[ -n "$pick_file" ]]; then
     command -v fzf >/dev/null || { echo "aerospace-project: fzf is required" >&2; read -rn1; exit 1; }
     dirs=()
     IFS=: read -ra root_list <<< "$roots"
@@ -61,7 +52,21 @@ if [[ -z "$directory" ]]; then
         [[ -d "$root" ]] && dirs+=("$root")
     done
     [[ ${#dirs[@]} -gt 0 ]] || { echo "aerospace-project: no roots found in: $roots" >&2; read -rn1; exit 1; }
-    directory=$(find "${dirs[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sort | fzf --prompt='project> ') || exit 0
+    find "${dirs[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sort | fzf --prompt='project> ' > "$pick_file" || true
+    exit 0
+fi
+
+if [[ -z "$directory" ]]; then
+    picked=$(mktemp -t aerospace-project)
+    trap 'rm -f "$picked"' EXIT
+    echo "$kitty --title $picker_title $0 --pick $picked"
+    [[ $dry_run -eq 1 ]] && exit 0
+    # Quit when the picker window closes, so that this call returns and no empty kitty is left running,
+    # and close it without kitty's "are you sure" prompt.
+    "$kitty" -o macos_quit_when_last_window_closed=yes -o confirm_os_window_close=0 \
+        --title "$picker_title" "$0" --pick "$picked" >/dev/null 2>&1 || true
+    directory=$(cat "$picked")
+    [[ -n "$directory" ]] || exit 0
 fi
 
 [[ -d "$directory" ]] || { echo "aerospace-project: not a directory: $directory" >&2; exit 1; }
@@ -81,11 +86,11 @@ fi
 current=$(aerospace list-workspaces --focused)
 target=
 if [[ "$current" =~ ^[0-9]+$ && "$current" -ge $first_workspace && "$current" -le $last_workspace \
-    && "$(workspace_windows "$current")" -eq 0 ]]; then
+    && "$(aerospace list-windows --workspace "$current" --count)" -eq 0 ]]; then
     target=$current
 else
     for ((i = first_workspace; i <= last_workspace; i++)); do
-        if [[ "$(workspace_windows "$i")" -eq 0 ]]; then
+        if [[ "$(aerospace list-windows --workspace "$i" --count)" -eq 0 ]]; then
             target=$i
             break
         fi
@@ -97,5 +102,5 @@ fi
 run aerospace workspace "$target"
 echo "$kitty $sessionizer $directory"
 if [[ $dry_run -eq 0 ]]; then
-    nohup "$kitty" "$sessionizer" "$directory" >/dev/null 2>&1 &
+    nohup "$kitty" -o macos_quit_when_last_window_closed=yes "$sessionizer" "$directory" >/dev/null 2>&1 &
 fi
