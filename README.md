@@ -144,33 +144,50 @@ If sharing misbehaves, the safest fallback is to remove the `move-node-to-worksp
 
 ## macOS key bindings
 
-Alt replaces SUPER.
-Alt+Arrow keys belong to tmux, so directional focus uses Ctrl+Alt.
+Workspace, focus and move bindings are listed under Navigation.
 `Alt + Shift + E` toggles AeroSpace off and on, which is the kill switch if a window misbehaves.
 
 | Keys | Action |
 |---|---|
-| `Alt + 1..0` | Switch to workspace 1 to 10. |
-| `Alt + Shift + 1..0` | Move the window to workspace 1 to 10. |
-| `Ctrl + Alt + arrows` | Focus the window in that direction. |
-| `Ctrl + Alt + Shift + arrows` | Move the window in that direction. |
 | `Alt + T` | New kitty. |
 | `Alt + C` | Close the window. |
 | `Alt + V` | Toggle floating. |
 | `Alt + J` | Toggle split orientation. |
-| `Alt + S` / `Alt + Shift + S` | Go to, or send the window to, the scratch workspace. |
-| `Alt + Tab` | Previous workspace. |
-| `Alt + Z` / `Alt + Shift + Z` | Go to, or send the window to, the Zoom workspace on the MacBook screen. |
+| `Alt + - / Alt + =` | Shrink or grow the window. |
 | `Alt + L` | Sleep the display (locks if a password is required on wake). |
 | `Alt + Shift + R` | Reload the AeroSpace config. |
 
 ## Navigation
 
+### Common
+
 - kitty tabs: `Ctrl+Shift+Left` and `Ctrl+Shift+Right`.
 - tmux windows: `Alt+Left` and `Alt+Right`.
 - tmux sessions: `Alt+Up` and `Alt+Down`.
-- Hyprland workspaces: `SUPER + 1..0`.
-- AeroSpace workspaces: `Alt + 1..0`.
+- tmux project picker: `prefix + f`.
+
+### Linux (Hyprland)
+
+- Workspaces: `SUPER + 1..0`.
+- Move a window to a workspace: `SUPER + SHIFT + 1..0`.
+- Focus a window: `SUPER + arrows`.
+- Scratchpad: `SUPER + S`, and `SUPER + SHIFT + S` to send the window to it.
+- Next and previous workspace: `SUPER + mouse wheel`.
+- Project picker: `SUPER + SHIFT + P`.
+
+### macOS (AeroSpace)
+
+Alt replaces SUPER.
+Alt+Arrow keys belong to tmux, so directional focus uses Ctrl+Alt.
+
+- Workspaces: `Alt + 1..0`.
+- Move a window to a workspace: `Alt + Shift + 1..0`.
+- Previous workspace: `Alt + Tab`.
+- Focus a window: `Ctrl + Alt + arrows`.
+- Move a window within the workspace: `Ctrl + Alt + Shift + arrows`.
+- Scratch workspace: `Alt + S`, and `Alt + Shift + S` to send the window to it.
+- Zoom workspace on the MacBook screen: `Alt + Z`, and `Alt + Shift + Z` to send the window to it.
+- Project picker: `Alt + Shift + P`.
 
 ## Neovim notes
 
