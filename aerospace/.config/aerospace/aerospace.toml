@@ -5,7 +5,13 @@
 # Workspace 1 is "general" (Slack, Chrome, ...), workspaces 2 to 10 are projects opened by aerospace-project.
 # Alt+Left/Right/Up/Down are taken by tmux, so directional focus uses Ctrl+Alt.
 
+config-version = 2
+
 start-at-login = true
+
+# Workspaces that stay alive when empty, so that they keep their monitor (Z stays on the MacBook screen).
+# config-version 1 inferred this list from the key bindings below; version 2 needs it spelled out.
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "S", "Z"]
 
 # Runs once when AeroSpace starts, so at login. -g keeps the apps from stealing focus.
 # Where each app ends up is decided by the on-window-detected rules below.
