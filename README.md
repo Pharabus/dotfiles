@@ -126,20 +126,18 @@ Undocked, `Z` falls back to the only screen.
 
 ## Testing the Zoom setup (macOS)
 
-Partly tested on 2026-12-16 with a solo meeting.
-Sharing the Dell screen from Zoom is the key use case, so finish the checks that need a second participant before relying on the setup in a real meeting.
-
-Done and working: steps 1 to 4, starting a share of a single window, and steps 6, 7, 8, 9 and 10 (reported as working by the person testing, not measured).
+Tested on 2026-12-16 and 2026-12-17 with solo and audience-side checks.
+The key use case works: sharing the Dell desktop, including switching workspaces while sharing. Starting a share of a single window and steps 1 to 4 and 6 to 10 also work.
 After the undocked test, the re-dock was checked from the command line: workspaces 1 and 2 returned to the Dell, `Z` to the MacBook screen, and the bar title to the centre.
-Not confirmed: what an audience sees, for the screen share while switching workspaces and for a shared window after switching to another workspace (step 5).
-Both need a second participant.
+
+Known limitation: a single-window share does not include SketchyBar. If that window's workspace is no longer visible, the audience sees only a thin vertical line until you return to it. Share the whole Dell desktop when the audience needs to follow workspace changes; use a window share only when staying on that window's workspace.
 Start a meeting on your own (Zoom lets you start one with nobody else in it), docked with the lid open, and check each of these.
 
 1. Zoom opens on the MacBook screen and the Dell stays free.
 2. Starting a screen share offers the Dell screen, and the share picker window is usable.
 3. While sharing the Dell, the Zoom controls and the "you are sharing" bar are on the MacBook screen and do not cover the shared screen.
 4. Switching workspaces on the Dell with `Alt + 1..0` keeps sharing, and the share follows what the Dell shows.
-5. Sharing a single window instead of the screen: switching away from that window's workspace hides it, so check what the audience sees.
+5. Sharing a single window instead of the screen works while its workspace remains visible. Switching away leaves the audience seeing only a thin vertical line; share the whole Dell desktop if you need to switch workspaces.
 6. The chat and participants windows do not get stuck off screen or on the wrong monitor.
 7. Zoom's own keyboard shortcuts still work next to the `Alt` bindings, and `Alt + Z` and `Alt + Shift + Z` behave.
 8. Ending the meeting closes the windows cleanly, with no stray empty `Z` workspace on the bar.
